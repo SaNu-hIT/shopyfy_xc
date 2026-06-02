@@ -37,11 +37,28 @@ export async function middleware(request: NextRequest) {
   }
 
   // Protected pages - redirect to login if not authenticated
-  const protectedPaths = ['/dashboard', '/inbox', '/contacts', '/pipelines', '/broadcasts', '/automations', '/settings']
+  const protectedPaths = ['/dashboard', '/inbox', '/contacts', '/pipelines', '/broadcasts', '/automations', '/settings', '/conversations']
   if (!user && protectedPaths.some(path => request.nextUrl.pathname.startsWith(path))) {
     const url = request.nextUrl.clone()
     url.pathname = '/login'
     return NextResponse.redirect(url)
+  }
+
+  // Org onboarding — redirect if user has no organization yet
+  const skipOrgCheck = ['/onboarding', '/invite', '/api', '/login', '/signup', '/forgot-password']
+  if (user && !skipOrgCheck.some(p => request.nextUrl.pathname.startsWith(p))) {
+    const { data: membership } = await supabase
+      .from('organization_members')
+      .select('organization_id')
+      .eq('user_id', user.id)
+      .limit(1)
+      .single()
+
+    if (!membership && request.nextUrl.pathname !== '/onboarding/org') {
+      const url = request.nextUrl.clone()
+      url.pathname = '/onboarding/org'
+      return NextResponse.redirect(url)
+    }
   }
 
   // API routes that need auth (not webhooks)

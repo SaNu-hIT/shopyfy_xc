@@ -1,3 +1,54 @@
+// ============================================================
+// Multi-tenancy (migration 013)
+// ============================================================
+
+export type OrgPlan = 'free' | 'basic' | 'pro' | 'enterprise'
+export type OrgRole = 'owner' | 'admin' | 'agent' | 'viewer'
+
+export interface Organization {
+  id: string
+  name: string
+  slug: string
+  plan: OrgPlan
+  created_at: string
+  updated_at: string
+}
+
+export interface OrganizationMember {
+  id: string
+  organization_id: string
+  user_id: string
+  role: OrgRole
+  invited_by?: string
+  joined_at: string
+  profile?: Profile
+}
+
+export interface Invitation {
+  id: string
+  organization_id: string
+  email: string
+  role: OrgRole
+  token: string
+  invited_by?: string
+  expires_at: string
+  accepted_at?: string
+  created_at: string
+  organization?: Organization
+}
+
+export interface AISuggestion {
+  id: string
+  organization_id: string
+  conversation_id: string
+  user_id: string
+  prompt_messages: Array<{ role: string; content: string }>
+  suggestion: string
+  tone: string
+  was_used: boolean
+  created_at: string
+}
+
 export interface Profile {
   id: string;
   user_id: string;
@@ -71,15 +122,18 @@ export type ConversationStatus = 'open' | 'pending' | 'closed';
 export interface Conversation {
   id: string;
   user_id: string;
+  organization_id?: string;
   contact_id: string;
   status: ConversationStatus;
   assigned_agent_id?: string;
+  assigned_to?: string;
   last_message_text?: string;
   last_message_at?: string;
   unread_count: number;
   created_at: string;
   updated_at: string;
   contact?: Contact;
+  assignee?: OrganizationMember & { profile?: Profile };
 }
 
 export type SenderType = 'customer' | 'agent' | 'bot';

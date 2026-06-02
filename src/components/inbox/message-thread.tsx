@@ -87,6 +87,9 @@ interface MessageThreadProps {
    * working; the button is only rendered when this is provided.
    */
   onRefresh?: () => void;
+  /** AI-generated text to inject into the composer. Cleared after use. */
+  aiDraftText?: string;
+  onAiDraftUsed?: () => void;
 }
 
 function formatDateSeparator(dateStr: string): string {
@@ -143,6 +146,8 @@ export function MessageThread({
   onBack,
   resyncToken = 0,
   onRefresh,
+  aiDraftText,
+  onAiDraftUsed,
 }: MessageThreadProps) {
   const { user } = useAuth();
   const [loading, setLoading] = useState(false);
@@ -928,6 +933,8 @@ export function MessageThread({
         onOpenTemplates={handleOpenTemplates}
         replyTo={replyTo}
         onClearReply={() => setReplyTo(null)}
+        externalText={aiDraftText}
+        onExternalTextConsumed={onAiDraftUsed}
       />
 
       <TemplatePicker

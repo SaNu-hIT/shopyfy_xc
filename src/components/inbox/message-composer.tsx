@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useCallback, KeyboardEvent } from "react";
+import { useState, useRef, useCallback, useEffect, KeyboardEvent } from "react";
 import { Send, LayoutTemplate } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -20,6 +20,9 @@ interface MessageComposerProps {
   onOpenTemplates: () => void;
   replyTo?: ReplyDraft | null;
   onClearReply?: () => void;
+  /** When set, populates the composer with this text (AI suggestion inject). */
+  externalText?: string;
+  onExternalTextConsumed?: () => void;
 }
 
 export function MessageComposer({
@@ -29,10 +32,25 @@ export function MessageComposer({
   onOpenTemplates,
   replyTo,
   onClearReply,
+  externalText,
+  onExternalTextConsumed,
 }: MessageComposerProps) {
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  // Inject AI suggestion text into the composer
+  useEffect(() => {
+    if (externalText) {
+      setText(externalText);
+      onExternalTextConsumed?.();
+      setTimeout(() => {
+        textareaRef.current?.focus();
+        adjustHeight();
+      }, 0);
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [externalText]);
 
   const adjustHeight = useCallback(() => {
     const el = textareaRef.current;
